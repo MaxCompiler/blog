@@ -1,46 +1,37 @@
-<!DOCTYPE html>
-<html lang="es">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{ $post->title }} </title>
-</head>
+@extends('layouts.app')
 
-<body>
+@section('title', $post->title)
 
-    <h1>{{ $post->title }} </h1>
+@section('content')
+    
 
-    @if (session('exito'))
-        <p style="color:green">{{ session('exito') }} </p>
-    @endif
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="h3 card-title"> {{$post->title}} </h1>
+            <p class="text-muted smail">Por {{$post->author}} , {{$post->created_at}} </p>
+            <hr>
+            <p class="card-text" style="white-space: pre-line;"> {{$post->content}} </p>
+        </div>
+    </div>
 
-    @if (session('error'))
-        <p style="color:red">{{ session('error') }} </p>
-    @endif
+    <div class="card-footer d-flex gap-2">
 
+        <a href="{{ route('posts.index') }}" class="btn btn-outline-secondary btn-sm">Volver a las notas</a>
 
-    <p>{{ $post->content }} </p>
-    <small>Por {{ $post->author }} ,{{ $post->created_at }} </small>
-    <br>
-
-    @auth
+        @auth
         @if ((int) auth()->id() === (int) $post->user_id)
-            <a href="{{ route('posts.edit', $post->id) }}">Editar</a><br>
+            <a href="{{ route('posts.edit', $post->id) }} " class="btn btn-warning btn-sm">Editar</a><br>
 
-            <form action="{{ route('posts.destroy', $post->id) }}" method="post"
+            <form action="{{ route('posts.destroy', $post->id) }}" method="post" class="m-0"
                 onsubmit="return confirm('¿Seguro que quieres eliminar esta nota?')">
                 @csrf
                 @method('DELETE')
 
-                <button type="submit">Eliminar</button>
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
             </form>
         @endif
     @endauth
-
-    <hr>
-    <a href="{{ route('posts.index') }}">Volver a las notas</a>
-</body>
-
-</html>
+    </div>
+    
+@endsection
