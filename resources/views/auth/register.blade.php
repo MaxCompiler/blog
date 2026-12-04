@@ -37,8 +37,8 @@
         </div>
 
         <div>
-            <label for="confirmacion_contraseña">Repetir Contraseña</label>
-            <input type="password" name="confirmacion_contraseña" id="confirmacion_contraseña">
+            <label for="password_confirmation">Repetir Contraseña</label>
+            <input type="password" name="password_confirmation" id="password_confirmation">
         </div>
 
         <button type="submit">Registrame</button>

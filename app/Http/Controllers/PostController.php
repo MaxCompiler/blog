@@ -6,14 +6,15 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-
+use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
 {
     public function index(){
         $posts = DB::table('posts')
-            ->select('id' , 'title', 'content', 'created_at')
-            ->orderByDesc('id')
+            ->join('users','users.id', '=','posts.user_id')
+            ->select('posts.id', 'posts.title', 'posts.content', 'posts.created_at', 'users.name as author')
+            ->orderByDesc('posts.id')
             ->get();
         
         return view('posts.index', ['posts' => $posts]);
@@ -21,7 +22,11 @@ class PostController extends Controller
     }
 
     public function show($id){
-        $post = DB::table('posts')->where('id', $id)->first();
+        $post = DB::table('posts')
+            ->join('users','users.id','=','posts.user_id')
+            ->select('posts.*','users.name as author')
+            ->where('posts.id', $id)
+            ->first();
 
         abort_if(is_null($post), 404);
 
@@ -34,12 +39,13 @@ class PostController extends Controller
 
     public function store(Request $request){
         $data = $request->validate([
-            'title'=> 'required|string|max:255',
+            'title'=> 'required|string|max:200',
             'content' => 'required|string'
         ]);
 
         try{
             DB::table('posts')->insert([
+                'user_id' => Auth::id(),
                 'title' => $data['title'],
                 'content' => $data['content'],
                 'created_at' => now(),
@@ -62,22 +68,29 @@ class PostController extends Controller
         $post = DB::table('posts')->where('id',$id)->first();
 
         abort_if(is_null($post), 404);
+        abort_if((int)$post->user_id !== (int) Auth::id() ,403);
 
         return view('posts.edit', ['post'=> $post]);
     }
 
     public function update(Request $request, $id){
         $data = $request->validate([
-            'title'=> 'required|string|max:255',
+            'title'=> 'required|string|max:200',
             'content'=> 'required|string'
         ]);
 
         try{
-            DB::table('posts')->where('id', $id)->update([
+            $filas = DB::table('posts')
+                ->where('id', $id)
+                ->where('user_id', Auth::id())
+                ->update([
                 'title' => $data['title'],
                 'content' => $data['content'],
-                'created_at' => now(),
+                'updated_at' => now(),
             ]);
+
+            abort_if($filas === 0, 403);
+
         }catch(QueryException $e){
             Log::error('El error esta en: '. $e->getMessage());
 
@@ -90,7 +103,12 @@ class PostController extends Controller
     public function destroy($id){
 
         try{
-            DB::table('posts')->where('id', $id)->delete();
+            $filas = DB::table('posts')
+                ->where('id', $id)
+                ->where('user_id' , Auth::id())
+                ->delete();
+
+            abort_if($filas === 0, 403);
 
         }catch(QueryException $e){
             Log::error('El error esta en: '. $e->getMessage());

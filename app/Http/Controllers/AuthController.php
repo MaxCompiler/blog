@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     public function showRegister(){
-        return view('auth.registre');
+        return view('auth.register');
     }
 
-    public function registre(Request $request){
+    public function register(Request $request){
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' =>'required|email|max:255|unique:users,email',
@@ -31,7 +31,7 @@ class AuthController extends Controller
         Auth::loginUsingId($id);
         $request->session()->regenerate();
 
-        return redirect()->route('post.index')->with('exito', 'Cuenta creada. ¡Bienvenido!');
+        return redirect()->route('posts.index')->with('exito', 'Cuenta creada. ¡Bienvenido!');
     }
 
     public function showLogin(){

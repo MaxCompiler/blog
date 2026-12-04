@@ -1,49 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Mis notas</title>
-</head>
-<body>
-    <h1>Mis Notas</h1>
+@extends('layouts.app')
 
-    @auth
-        <p>Hola , {{ auth()->user()->name }} </p>
-        <a href="{{route('posts.create')}}"> +Crear Nota</a>
+@section('title', 'Mis notas')
 
-        <form action="{{route('logout')}}" method="post" style="display:inline;">
-            @csrf
-            <button type="submit">Cerrar sesion</button>
-        </form>
-    @endauth
-
-    @guest
-        <a href="{{route('login')}}">Iniciar sesion</a>
-        <a href="{{route('register')}}">Registrarse</a>
-    @endguest
-
+@section('content')
     
-    @if (session('exito'))
-        <p style="color: green">{{session('exito')}} </p>
-    @endif
 
-    @if (session('error'))
-        <p style="color:red">{{session('error')}} </p>
-    @endif
+    <h1 class="mb-4">Mis Notas</h1>
 
     @forelse ($posts as $post)
-        <article>
-            <h2>
-                <a href="{{route('posts.show' , $post->id)}}">{{$post->title}} </a>
+
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 card-title">
+                <a href="{{route('posts.show', $post->id)}}" class="text-decoration-none">
+                    {{$post->title}}
+                </a>
             </h2>
-            <p>{{$post->content}} </p>
-            <small>{{$post->created_at}} </small>
-        </article>
+            <p class="card-text"> {{Str::limit($post->content , 150)}} </p>
+        </div>
+        <div class="card-footer text-muted smail">
+            Por {{$post->author}} , {{$post->created_at}}
+        </div>
+    </div>
+
     @empty
         <p>No hay notas todavias.</p>
     @endforelse
-    
-</body>
-</html>
+@endsection
