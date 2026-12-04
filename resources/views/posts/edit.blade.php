@@ -1,34 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Editar nota</title>
-</head>
-<body>
-    <h1>Editar nota</h1>
+@extends('layouts.app')
 
-    <form action="{{route('posts.update',$post->id)}}" method="POST">
-        @csrf
-        @method('PUT')
+@section('title', 'Editar nota')
 
-        <div>
-            <label for="titulo">Titulo</label>
-            <input type="text" id="titulo" name="title" value="{{old('title', $post->title)}}">
-            @error('titulo')
-                <p style="color: red;">{{ $message }}</p>
-            @enderror
+@section('content')
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="h3 mb-4">Editar nota</h1>
+
+            <form action="{{ route('posts.update', $post->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+
+                <div class="mb-3">
+                    <label for="titulo" class="form-label">Titulo</label>
+                    <input type="text" id="titulo" name="title" class="form-control" @error('title') is-invalid @enderror 
+                    value="{{ old('title', $post->title) }}">
+                    @error('titulo')
+                        <div class="invalid-feedback"> {{$message}} </div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="contenido" class="form-label">Contenido</label><br>
+                    <textarea name="content" class="form-control" id="contenido" rows="6" @error('title') is-invalid @enderror >{{ old('content', $post->content) }} </textarea>
+                    @error('content')
+                        <div class="invalid-feedback"> {{$message}} </div>
+                    @enderror
+                </div>
+
+                <button type="submit" class="btn btn-primary">Actualizar</button>
+                <a href="{{ route('posts.show', $post->id) }}" class="btn btn-outline-secondary"> Cancelar</a>
+            </form>
         </div>
+    </div>
 
-        <div>
-            <label for="contenido">Contenido</label><br>
-            <textarea name="content" id="contenido" rows="6">{{old('content', $post->content)}} </textarea>
-        </div>
-
-        <button type="submit" >Actualizar</button>
-    </form>
-    
-    <a href="{{route('posts.show', $post->id)}}"> <- Cancelar</a>
-</body>
-</html>
+@endsection

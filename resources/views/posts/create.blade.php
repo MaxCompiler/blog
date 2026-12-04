@@ -10,7 +10,7 @@
                 @csrf
                 <div class="mb-3">
                     <label for="titulo" class="form-label">Titulo: </label>
-                    <input type="text" id="titulo" name="title" class="form-control" @error('title')is-invalid @enderror
+                    <input type="text" id="titulo" name="title" class="form-control @error('title') is-invalid @enderror"
                     value="{{ old('title') }}">
                     @error('title')
                         <div class="invalid-feedback"> {{$message}} </div>
@@ -19,8 +19,7 @@
 
                 <div class="mb-3">
                     <label for="contenido" class="form-label">Contenido: </label><br>
-                    <textarea name="content" class="form-control" id="contenido" rows="6" @error('content') is-invalid @enderror>
-                        {{ old('content') }} </textarea>
+                    <textarea name="content" id="contenido" rows="6" class="form-control @error('content') is-invalid @enderror">{{ old('content') }}</textarea>
                     @error('content')
                         <div class="invalid-feedback"> {{$message}} </div>
                     @enderror
